@@ -78,9 +78,12 @@ test_that ("available_tags", {
     }
 
     post_process <- !dir.exists ("mock_tags")
-    tags <- with_mock_dir ("mock_tags", {
-        available_tags ("building")
-    })
+    expect_message (
+        tags <- with_mock_dir ("mock_tags", {
+            available_tags ("building")
+        }),
+        "English OpenStreetMap Wiki.*add_osm_features\\(\\)"
+    )
     if (post_process) {
         post_process_tags ("mock_tags", keys = "building")
     }
@@ -88,4 +91,10 @@ test_that ("available_tags", {
     expect_equal (names (tags), c ("Key", "Value"))
     expect_true (all (tags$Key == "building"))
     expect_true (nrow (tags) > 1L)
+})
+
+test_that ("queries accept tags beyond the wiki listing", {
+    query <- opq (bbox = c (0, 0, 1, 1))
+    query <- add_osm_features (query, features = c (amenity = "marae"))
+    expect_match (opq_string (query), '["amenity"="marae"]', fixed = TRUE)
 })

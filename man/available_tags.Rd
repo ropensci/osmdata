@@ -10,10 +10,16 @@ available_tags(feature)
 \item{feature}{feature to retrieve}
 }
 \value{
-character vector of all known tags for a feature
+A data frame with \code{Key} and \code{Value} columns from the English
+OpenStreetMap Wiki Map Features page.
 }
 \description{
 List tags associated with a feature
+}
+\details{
+The list covers tags documented on the Map Features page. Use
+\code{\link[=add_osm_features]{add_osm_features()}} to query key-value pairs directly, including tags
+beyond that list.
 }
 \note{
 requires internet access
@@ -22,6 +28,8 @@ requires internet access
 \dontrun{
 available_tags ("aerialway")
 }
+query <- opq (bbox = c (0, 0, 1, 1))
+add_osm_features (query, features = c (amenity = "marae"))
 }
 \references{
 \url{https://wiki.openstreetmap.org/wiki/Map_Features}
