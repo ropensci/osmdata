@@ -38,7 +38,12 @@ available_features <- function () {
 #'
 #' @param feature feature to retrieve
 #'
-#' @return character vector of all known tags for a feature
+#' @return A data frame with `Key` and `Value` columns from the English
+#' OpenStreetMap Wiki Map Features page.
+#'
+#' @details The list covers tags documented on the Map Features page. Use
+#' [add_osm_features()] to query key-value pairs directly, including tags
+#' beyond that list.
 #'
 #' @note requires internet access
 #' @references <https://wiki.openstreetmap.org/wiki/Map_Features>
@@ -50,6 +55,8 @@ available_features <- function () {
 #' \dontrun{
 #' available_tags ("aerialway")
 #' }
+#' query <- opq (bbox = c (0, 0, 1, 1))
+#' add_osm_features (query, features = c (amenity = "marae"))
 available_tags <- function (feature) {
     url_ftrs <- "https://wiki.openstreetmap.org/wiki/Map_Features"
 
@@ -75,7 +82,10 @@ available_tags <- function (feature) {
         }
 
         ret <- tags [which (tags$Key == feature), ]
-
+        message (
+            "This list covers the English OpenStreetMap Wiki Map Features page. ",
+            "Use add_osm_features() to query other tags."
+        )
     } else {
         message ("No internet connection")
     }
