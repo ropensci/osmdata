@@ -273,89 +273,82 @@ test_that ("make_query", {
             "Overpass query unavailable without internet"
         )
     } else {
-
-        doc <- with_mock_dir ("mock_osm_xml", {
-            osmdata_xml (qry)
+        f <- tempfile (fileext = ".osm")
+        with_mock_dir ("mock_osm_xml", {
+            doc <- osmdata_xml (qry)
+            expect_true (is (doc, "xml_document"))
+            expect_silent (doc2 <- osmdata_xml (qry, filename = f))
+            expect_equal (doc, doc2)
         })
-        expect_true (is (doc, "xml_document"))
-        expect_silent (
-            doc2 <- with_mock_dir ("mock_osm_xml2", {
-                osmdata_xml (qry, file = "junk.osm")
-            })
+        expect_identical (
+            as.character (xml2::read_xml (f)),
+            as.character (xml2::read_xml (test_path ("fixtures", "osm-highway.osm")))
         )
-        expect_equal (doc, doc2)
-        timestamp <- as.POSIXct (
-            xml2::xml_attr (xml2::xml_child (doc, "meta"), attr = "osm_base"),
-            tz = "UTC"
-        )
-
-
-        res <- with_mock_dir ("mock_osm_sp", {
-            expect_warning (osmdata_sp (qry), "Deprecated")
-        })
-        expect_message (print (res), "Object of class 'osmdata' with")
-        expect_silent (
-            expect_warning (res <- osmdata_sp (qry, doc), "Deprecated")
-        )
-        expect_identical (res$meta$timestamp, timestamp)
-        expect_message (print (res), "Object of class 'osmdata' with")
-        expect_silent (expect_warning (res <- osmdata_sp (qry, "junk.osm"), "Deprecated"))
-        expect_identical (res$meta$timestamp, timestamp)
-        expect_message (
-            expect_warning (res <- osmdata_sp (qry, "junk.osm", quiet = FALSE), "Deprecated")
-        )
-        expect_identical (res$meta$timestamp, timestamp)
-
-        expect_s3_class (res, "osmdata")
-        nms <- c (
-            "bbox", "overpass_call", "meta", "osm_points",
-            "osm_lines", "osm_polygons", "osm_multilines",
-            "osm_multipolygons"
-        )
-        expect_named (res, expected = nms, ignore.order = FALSE)
-        nms <- c ("timestamp", "OSM_version", "overpass_version")
-        expect_named (res$meta, expected = nms)
-
-
-        res <- with_mock_dir ("mock_osm_sf", {
-            osmdata_sf (qry)
-        })
-        expect_identical (res$meta$timestamp, timestamp)
-        expect_message (print (res), "Object of class 'osmdata' with")
-        expect_silent (res <- osmdata_sf (qry, doc))
-        expect_identical (res$meta$timestamp, timestamp)
-        expect_message (print (res), "Object of class 'osmdata' with")
-        expect_silent (res <- osmdata_sf (qry, "junk.osm"))
-        expect_message (res <- osmdata_sf (qry, "junk.osm", quiet = FALSE))
-        expect_identical (res$meta$timestamp, timestamp)
-        expect_s3_class (res, "osmdata")
-        nms <- c (
-            "bbox", "overpass_call", "meta", "osm_points",
-            "osm_lines", "osm_polygons", "osm_multilines",
-            "osm_multipolygons"
-        )
-        expect_named (res, expected = nms, ignore.order = FALSE)
-
-
-        res <- with_mock_dir ("mock_osm_df", {
-            osmdata_data_frame (qry)
-        })
-        expect_s3_class (res, "data.frame")
-        expect_identical (attr (res, "meta")$timestamp, timestamp)
-        expect_silent (res <- osmdata_data_frame (qry, doc))
-        expect_s3_class (res, "data.frame")
-        expect_identical (attr (res, "meta")$timestamp, timestamp)
-        expect_silent (res <- osmdata_data_frame (qry, "junk.osm"))
-        expect_message (res <- osmdata_data_frame (qry, "junk.osm", quiet = FALSE))
-        expect_identical (attr (res, "meta")$timestamp, timestamp)
-
-        nms <- c (
-            "names", "row.names", "class", "bbox", "overpass_call", "meta"
-        )
-        expect_named (attributes (res), expected = nms, ignore.order = FALSE)
-
-        if (file.exists ("junk.osm")) invisible (file.remove ("junk.osm"))
+        unlink (f)
     }
+})
+
+test_that ("read local OSM documents", {
+
+    qry <- opq (bbox = c (-0.116, 51.516, -0.115, 51.517))
+    qry <- add_osm_feature (qry, key = "highway")
+    f <- test_path ("fixtures", "osm-highway.osm")
+    doc <- xml2::read_xml (f)
+    timestamp <- as.POSIXct (
+        xml2::xml_attr (xml2::xml_child (doc, "meta"), attr = "osm_base"),
+        tz = "UTC"
+    )
+
+
+    expect_silent (
+        expect_warning (res <- osmdata_sp (qry, doc), "Deprecated")
+    )
+    expect_identical (res$meta$timestamp, timestamp)
+    expect_message (print (res), "Object of class 'osmdata' with")
+    expect_silent (expect_warning (res <- osmdata_sp (qry, f), "Deprecated"))
+    expect_identical (res$meta$timestamp, timestamp)
+    expect_message (
+        expect_warning (res <- osmdata_sp (qry, f, quiet = FALSE), "Deprecated")
+    )
+    expect_identical (res$meta$timestamp, timestamp)
+
+    expect_s3_class (res, "osmdata")
+    nms <- c (
+        "bbox", "overpass_call", "meta", "osm_points",
+        "osm_lines", "osm_polygons", "osm_multilines",
+        "osm_multipolygons"
+    )
+    expect_named (res, expected = nms, ignore.order = FALSE)
+    nms <- c ("timestamp", "OSM_version", "overpass_version")
+    expect_named (res$meta, expected = nms)
+
+
+    expect_silent (res <- osmdata_sf (qry, doc))
+    expect_identical (res$meta$timestamp, timestamp)
+    expect_message (print (res), "Object of class 'osmdata' with")
+    expect_silent (res <- osmdata_sf (qry, f))
+    expect_message (res <- osmdata_sf (qry, f, quiet = FALSE))
+    expect_identical (res$meta$timestamp, timestamp)
+    expect_s3_class (res, "osmdata")
+    nms <- c (
+        "bbox", "overpass_call", "meta", "osm_points",
+        "osm_lines", "osm_polygons", "osm_multilines",
+        "osm_multipolygons"
+    )
+    expect_named (res, expected = nms, ignore.order = FALSE)
+
+
+    expect_silent (res <- osmdata_data_frame (qry, doc))
+    expect_s3_class (res, "data.frame")
+    expect_identical (attr (res, "meta")$timestamp, timestamp)
+    expect_silent (res <- osmdata_data_frame (qry, f))
+    expect_message (res <- osmdata_data_frame (qry, f, quiet = FALSE))
+    expect_identical (attr (res, "meta")$timestamp, timestamp)
+
+    nms <- c (
+        "names", "row.names", "class", "bbox", "overpass_call", "meta"
+    )
+    expect_named (attributes (res), expected = nms, ignore.order = FALSE)
 })
 
 test_that ("query-no-quiet", {
@@ -369,25 +362,25 @@ test_that ("query-no-quiet", {
             "Issuing query to Overpass API"
         )
     })
-    with_mock_dir ("mock_osm_sp", {
+    with_mock_dir ("mock_osm_xml", {
         expect_message (
             expect_warning (x <- osmdata_sp (qry, quiet = FALSE), "Deprecated"),
             "Issuing query to Overpass API"
         )
     })
-    with_mock_dir ("mock_osm_sf", {
+    with_mock_dir ("mock_osm_xml", {
         expect_message (
             x <- osmdata_sf (qry, quiet = FALSE),
             "Issuing query to Overpass API"
         )
     })
-    with_mock_dir ("mock_osm_sc", {
+    with_mock_dir ("mock_osm_xml", {
         expect_message (
             x <- osmdata_sc (qry, quiet = FALSE),
             "Issuing query to Overpass API"
         )
     })
-    with_mock_dir ("mock_osm_df", {
+    with_mock_dir ("mock_osm_xml", {
         expect_message (
             x <- osmdata_data_frame (qry, quiet = FALSE),
             "Issuing query to Overpass API"

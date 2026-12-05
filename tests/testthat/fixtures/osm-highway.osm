@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="Overpass API 0.7.59 e21c39fe">
+<note>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</note>
+<meta osm_base="2022-01-01T00:00:00Z"/>
+
+  <node id="9475519" lat="51.5172925" lon="-0.1154755"/>
+  <node id="21583348" lat="51.5171539" lon="-0.1158389"/>
+  <node id="313405305" lat="51.5160314" lon="-0.1150027"/>
+  <node id="313405306" lat="51.5165403" lon="-0.1153234"/>
+  <node id="313405307" lat="51.5163074" lon="-0.1162705"/>
+  <node id="313405318" lat="51.5154119" lon="-0.1174218"/>
+  <node id="313405542" lat="51.5170002" lon="-0.1156214"/>
+  <node id="313406010" lat="51.5167704" lon="-0.1169204"/>
+  <node id="338501922" lat="51.5166156" lon="-0.1150552"/>
+  <node id="338502231" lat="51.5170341" lon="-0.1155788">
+    <tag k="barrier" v="gate"/>
+  </node>
+  <node id="338504622" lat="51.5160163" lon="-0.1149617">
+    <tag k="barrier" v="gate"/>
+  </node>
+  <node id="354670239" lat="51.5157177" lon="-0.1162419"/>
+  <node id="1779234566" lat="51.5169930" lon="-0.1154856"/>
+  <node id="1783558225" lat="51.5159839" lon="-0.1149423"/>
+  <node id="1783558256" lat="51.5161630" lon="-0.1147848"/>
+  <node id="1905754052" lat="51.5165717" lon="-0.1152117">
+    <tag k="barrier" v="gate"/>
+  </node>
+  <node id="3140855379" lat="51.5159335" lon="-0.1146477"/>
+  <node id="5817963347" lat="51.5159766" lon="-0.1146741"/>
+  <node id="8785568251" lat="51.5159350" lon="-0.1147079"/>
+  <node id="9352332308" lat="51.5170228" lon="-0.1157728"/>
+  <node id="9352533328" lat="51.5172274" lon="-0.1155015"/>
+  <way id="4256982">
+    <nd ref="9475519"/>
+    <nd ref="338501922"/>
+    <nd ref="1783558256"/>
+    <nd ref="5817963347"/>
+    <nd ref="3140855379"/>
+    <tag k="highway" v="unclassified"/>
+    <tag k="lit" v="yes"/>
+    <tag k="maxspeed" v="20 mph"/>
+    <tag k="name" v="Lincoln's Inn Fields"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="28531250">
+    <nd ref="313405542"/>
+    <nd ref="9352332308"/>
+    <nd ref="313406010"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="footway"/>
+  </way>
+  <way id="30613329">
+    <nd ref="338501922"/>
+    <nd ref="1905754052"/>
+    <nd ref="313405306"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="footway"/>
+  </way>
+  <way id="31694073">
+    <nd ref="313405318"/>
+    <nd ref="354670239"/>
+    <nd ref="313405305"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="footway"/>
+  </way>
+  <way id="49797446">
+    <nd ref="313405306"/>
+    <nd ref="313405542"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="footway"/>
+  </way>
+  <way id="49797447">
+    <nd ref="313405306"/>
+    <nd ref="313405307"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="footway"/>
+  </way>
+  <way id="166966899">
+    <nd ref="8785568251"/>
+    <nd ref="1783558225"/>
+    <nd ref="338504622"/>
+    <nd ref="313405305"/>
+    <nd ref="313405306"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="footway"/>
+  </way>
+  <way id="1013705953">
+    <nd ref="21583348"/>
+    <nd ref="9352533328"/>
+    <nd ref="1779234566"/>
+    <nd ref="338502231"/>
+    <nd ref="21583348"/>
+    <tag k="area" v="yes"/>
+    <tag k="highway" v="pedestrian"/>
+    <tag k="surface" v="paved"/>
+  </way>
+
+</osm>
