@@ -3,6 +3,7 @@
 ## Minor changes
 
 - Fix bug in extraction that presumed overpass data only (#434)
+- Add bearer-token authentication for private Overpass endpoints (#431).
 
 # osmdata 0.4.1
 
