@@ -53,7 +53,7 @@ test_that ("bearer credentials are bound to the selected interpreter", {
     local_mocked_bindings (has_internet = function () TRUE, .package = "curl")
 
     first <- "https://interpreter.example.test/api/interpreter"
-    second <- "https://public.example.test/api/interpreter"
+    second <- list_overpass_urls () [1L]
     responses <- function (req) {
         httr2::response (
             url = req$url,
@@ -67,6 +67,8 @@ test_that ("bearer credentials are bound to the selected interpreter", {
     }
 
     httr2::with_mocked_responses (audit, {
+        expect_error (set_overpass_url ("invalid"), "must end with /interpreter")
+        expect_error (set_overpass_url (first, api_key = ""), "non-empty bearer token")
         expect_error (
             set_overpass_url (sub ("https", "http", first), api_key = "token"),
             "HTTPS URL"
@@ -102,8 +104,16 @@ test_that ("a failed public URL change restores the authenticated endpoint", {
     first <- "https://private.example.test/api/interpreter"
     second <- "https://public.example.test/api/interpreter"
     set_overpass_url (first, api_key = "test-token")
-    local_mocked_bindings (overpass_status = function (...) stop ("status error"))
+    status_error <- TRUE
+    local_mocked_bindings (overpass_status = function (...) {
+        if (status_error) stop ("status error")
+        list ()
+    })
     expect_error (set_overpass_url (second), "status error")
+    expect_identical (get_overpass_url (), first)
+
+    status_error <- FALSE
+    expect_error (set_overpass_url (second), "overpass_url not valid")
     expect_identical (get_overpass_url (), first)
     req <- overpass_request (first)
     expect_match (overpass_request_text (req), "Bearer test-token", fixed = TRUE)
