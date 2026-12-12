@@ -5,10 +5,7 @@ test_that ("elevation", {
     qry <- opq (bbox = c (-0.116, 51.516, -0.115, 51.517)) |>
         add_osm_feature (key = "highway")
 
-    f <- file.path (tempdir (), "junk.osm")
-    doc <- with_mock_dir ("mock_elevation", {
-        osmdata_xml (qry, file = f)
-    })
+    f <- test_path ("fixtures", "osm-highway.osm")
 
     expect_silent (x <- osmdata_sc (qry, doc = f))
     expect_true (file.exists (f))

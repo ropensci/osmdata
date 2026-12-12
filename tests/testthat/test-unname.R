@@ -2,12 +2,8 @@ require (sf)
 
 test_that ("unname", {
 
-    qry <- opq (bbox = c (-0.116, 51.516, -0.115, 51.517))
-    qry <- add_osm_feature (qry, key = "highway")
-
-    res <- with_mock_dir ("mock_unname", {
-        osmdata_sf (qry)
-    })
+    f <- test_path ("fixtures", "osm-highway.osm")
+    res <- osmdata_sf (doc = f)
 
     expect_true (all (nzchar (rownames (res$osm_points))))
     m_l <- as.matrix (res$osm_lines$geometry [[1]])
