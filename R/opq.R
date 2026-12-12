@@ -812,6 +812,9 @@ opq_osm_id <- function (id = NULL, type = NULL, open_url = FALSE,
 #' to multipolygon objects, and 'way' to polygon objects).
 #' @inheritParams opq
 #'
+#' @return An `overpass_query` object. Use [opq_string()] to obtain the query
+#'     text for [osmdata_xml()] or another extraction function.
+#'
 #' @examples
 #' \dontrun{
 #' # Get water body surrounding a particular point:
@@ -873,6 +876,9 @@ opq_enclosing <- function (lon = NULL, lat = NULL,
 #' @param radius Radius in metres around the point for which data should be
 #' extracted. Queries with  large values for this parameter may fail.
 #' @inheritParams opq_enclosing
+#'
+#' @return A character string containing the Overpass query. Pass it directly
+#'     to [osmdata_xml()] or another extraction function.
 #'
 #' @examples
 #' \dontrun{

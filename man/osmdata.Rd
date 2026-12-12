@@ -39,6 +39,10 @@ of multilinestrings or \pkg{sp} SpatialLinesDataFrame}
 Collection of multipolygons or \pkg{sp}
 SpatialPolygonsDataFrame}
 }
+\value{
+An object of class \code{osmdata}. Its list components contain the
+bounding box, Overpass query, metadata, and geometry collections.
+}
 \description{
 osmdata class def
 }

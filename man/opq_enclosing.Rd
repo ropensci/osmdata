@@ -29,6 +29,10 @@ to multipolygon objects, and 'way' to polygon objects).}
 \item{timeout}{It may be necessary to increase this value for large queries,
 because the server may time out before all data are delivered.}
 }
+\value{
+An \code{overpass_query} object. Use \code{\link[=opq_string]{opq_string()}} to obtain the query
+text for \code{\link[=osmdata_xml]{osmdata_xml()}} or another extraction function.
+}
 \description{
 Find all features which enclose a given point, and optionally match specific
 'key'-'value' pairs. This function is \emph{not} intended to be combined with
