@@ -40,9 +40,8 @@ overpass_status <- function (quiet = FALSE) {
 
         } else {
 
-            status_url <- gsub ("interpreter", st_type, overpass_url)
-            req <- httr2::request (status_url)
-            req <- httr2::req_user_agent (req, string = getOption ("osmdata.user_agent"))
+            status_url <- overpass_status_url (overpass_url, st_type)
+            req <- overpass_request (status_url, overpass_url)
             status <- httr2::resp_body_string (httr2::req_perform (req))
 
             if (st_type == "status") {
@@ -63,14 +62,27 @@ overpass_status <- function (quiet = FALSE) {
 
 }
 
+overpass_status_url <- function (url, type = "status") {
+    parts <- httr2::url_parse (url)
+    parts$path <- sub ("interpreter/?$", type, parts$path)
+    httr2::url_build (parts)
+}
+
+overpass_request <- function (url, interpreter_url = url) {
+    req <- httr2::request (url)
+    req <- httr2::req_user_agent (req, string = getOption ("osmdata.user_agent"))
+    key <- overpass_api_key (interpreter_url)
+    if (!is.null (key)) {
+        req <- httr2::req_auth_bearer_token (req, key)
+    }
+    req
+}
+
 #' @noRd
 check_status <- function (url) {
-    st_type <- "status"
-    status_url <- gsub ("interpreter", st_type, url)
-    req <- httr2::request (status_url)
+    req <- overpass_request (overpass_status_url (url), url)
     req <- httr2::req_error (req, is_error = function (resp) FALSE)
     req <- httr2::req_timeout (req, seconds = 10)
-    req <- httr2::req_user_agent (req, string = getOption ("osmdata.user_agent"))
     resp <- tryCatch (
         httr2::req_perform (req),
         error = function (e) e
@@ -209,24 +221,14 @@ overpass_query <- function (query, quiet = FALSE, wait = TRUE, pad_wait = 5,
 
     if (!quiet) message ("Issuing query to Overpass API ...")
 
-    o_stat <- overpass_status (quiet)
-
     overpass_url <- get_overpass_url ()
-
-    if (o_stat$available) {
-
-        req <- httr2::request (overpass_url)
-        req <- httr2::req_method (req, "POST")
-        req <- httr2::req_retry (req, max_tries = 10L)
-        req <- httr2::req_body_raw (req, body = query)
-        req <- httr2::req_user_agent (req, string = getOption ("osmdata.user_agent"))
-
-        resp <- httr2::req_perform (req)
-
-    } else {
-
-        if (wait) {
-
+    authenticated <- !is.null (overpass_api_key (overpass_url))
+    if (!authenticated) {
+        o_stat <- overpass_status (quiet)
+        if (!o_stat$available) {
+            if (!wait) {
+                stop ("Overpass query unavailable", call. = FALSE)
+            }
             wait <- max (
                 0,
                 as.numeric (difftime (
@@ -237,20 +239,18 @@ overpass_query <- function (query, quiet = FALSE, wait = TRUE, pad_wait = 5,
             ) + pad_wait
             message (sprintf ("Waiting %s seconds", wait))
             Sys.sleep (wait)
-
-            req <- httr2::request (overpass_url)
-            req <- httr2::req_method (req, "POST")
-            req <- httr2::req_retry (req, max_tries = 10L)
-            req <- httr2::req_body_raw (req, body = query)
-            req <- httr2::req_user_agent (req, string = getOption ("osmdata.user_agent"))
-
-            resp <- httr2::req_perform (req)
-
-        } else {
-
-            stop ("Overpass query unavailable", call. = FALSE)
         }
     }
+
+    req <- overpass_request (overpass_url)
+    req <- httr2::req_method (req, "POST")
+    req <- httr2::req_retry (req, max_tries = 10L)
+    if (authenticated) {
+        req <- httr2::req_body_form (req, data = query)
+    } else {
+        req <- httr2::req_body_raw (req, body = query)
+    }
+    resp <- httr2::req_perform (req)
 
     if (!quiet) {
         message ("Query complete!")

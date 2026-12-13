@@ -4,13 +4,16 @@
 \alias{set_overpass_url}
 \title{set_overpass_url}
 \usage{
-set_overpass_url(overpass_url)
+set_overpass_url(overpass_url, api_key = NULL)
 }
 \arguments{
 \item{overpass_url}{The desired overpass API URL}
+
+\item{api_key}{Optional bearer token for the selected HTTPS endpoint. Use
+\code{NULL} to select an endpoint without a token.}
 }
 \value{
-The overpass API URL
+Invisibly returns \code{NULL}.
 }
 \description{
 Set the URL of the specified overpass API. Possible APIs with global
@@ -19,10 +22,19 @@ coverage are returned by \code{\link[=list_overpass_urls]{list_overpass_urls()}}
 \details{
 For further details, see
 \url{https://wiki.openstreetmap.org/wiki/Overpass_API}
+
+Authenticated queries use the response from the interpreter to
+handle rate limits. They work with providers that do not expose the
+public Overpass status endpoint. Store the token outside your R script,
+for example in an environment variable.
 }
 \examples{
 \dontrun{
 set_overpass_url (list_overpass_urls () [1])
+set_overpass_url (
+    "https://api.fairwaymapper.com/api/interpreter",
+    api_key = Sys.getenv ("OVERPASS_API_KEY")
+)
 }
 }
 \seealso{

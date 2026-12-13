@@ -89,7 +89,12 @@ get_overpass_url <- function () {
     options ()$osmdata.base_url
 }
 
-# nocov start
+.overpass_auth <- new.env (parent = emptyenv ())
+
+overpass_api_key <- function (url) {
+    credentials <- .overpass_auth$credentials
+    if (identical (url, credentials$url)) credentials$key else NULL
+}
 
 #' set_overpass_url
 #'
@@ -100,33 +105,60 @@ get_overpass_url <- function () {
 #' <https://wiki.openstreetmap.org/wiki/Overpass_API>
 #'
 #' @param overpass_url The desired overpass API URL
-#'
-#' @return The overpass API URL
-#'
+#' @param api_key Optional bearer token for the selected HTTPS endpoint. Use
+#'     `NULL` to select an endpoint without a token.
+#' @details Authenticated queries use the response from the interpreter to
+#'     handle rate limits. They work with providers that do not expose the
+#'     public Overpass status endpoint. Store the token outside your R script,
+#'     for example in an environment variable.
+#' @return Invisibly returns `NULL`.
 #' @family overpass
 #' @examples
 #' \dontrun{
 #' set_overpass_url (list_overpass_urls () [1])
+#' set_overpass_url (
+#'     "https://api.fairwaymapper.com/api/interpreter",
+#'     api_key = Sys.getenv ("OVERPASS_API_KEY")
+#' )
 #' }
 #' @export
-set_overpass_url <- function (overpass_url) {
+set_overpass_url <- function (overpass_url, api_key = NULL) {
 
-    # check URL first
     if (!grepl ("interpreter", overpass_url)) {
         stop ("overpass_url not valid - must end with /interpreter")
     }
 
-    old_url <- get_overpass_url ()
-    op <- options () # nolint
-    op.osmdata <- list (osmdata.base_url = overpass_url) # nolint
-    options (op.osmdata)
-
-    st <- overpass_status (quiet = TRUE)
-    if (!"available" %in% names (st)) {
-        set_overpass_url (old_url)
-        stop ("overpass_url not valid")
+    if (!is.null (api_key)) {
+        if (!is.character (api_key) || length (api_key) != 1L ||
+            is.na (api_key) || !nzchar (api_key) ||
+            grepl ("[[:space:][:cntrl:]]", api_key)) {
+            stop ("api_key must be a single non-empty bearer token")
+        }
+        url <- httr2::url_parse (overpass_url)
+        if (!isTRUE (tolower (url$scheme) == "https") ||
+            !isTRUE (nzchar (url$hostname)) ||
+            !isTRUE (grepl ("/interpreter/?$", url$path))) {
+            stop ("api_key requires an HTTPS URL ending in /interpreter")
+        }
     }
 
+    old_options <- options (osmdata.base_url = overpass_url)
+    old_credentials <- .overpass_auth$credentials
+    on.exit ({
+        options (old_options)
+        .overpass_auth$credentials <- old_credentials
+    })
+    .overpass_auth$credentials <- NULL
+
+    if (is.null (api_key)) {
+        st <- overpass_status (quiet = TRUE)
+        if (!"available" %in% names (st)) {
+            stop ("overpass_url not valid")
+        }
+    } else {
+        .overpass_auth$credentials <- list (url = overpass_url, key = api_key)
+    }
+
+    on.exit (NULL)
     invisible ()
 }
-# nocov end
