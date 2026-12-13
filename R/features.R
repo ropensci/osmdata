@@ -38,7 +38,12 @@ available_features <- function () {
 #'
 #' @param feature feature to retrieve
 #'
-#' @return character vector of all known tags for a feature
+#' @return A data frame with `Key` and `Value` columns from the English
+#' OpenStreetMap Wiki Map Features page.
+#'
+#' @details The table covers tags documented on the Map Features page. Other
+#' tags beyond that exists in the OpenStreetMap data base and can be used in
+#' [add_osm_features()] to query key-value.
 #'
 #' @note requires internet access
 #' @references <https://wiki.openstreetmap.org/wiki/Map_Features>
