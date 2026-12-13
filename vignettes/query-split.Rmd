@@ -29,6 +29,8 @@ for breaking overly large queries into a set of smaller queries, and for
 re-combining the resulting data sets into a single `osmdata` object reflecting
 the desired, large query.
 
+The size of a bounding box gives only a rough guide to query cost. The number of matching objects and the operations in a query affect its runtime and memory use. The [Overpass API manual](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html#timeout-and-maxsize) describes how server load can also affect whether a query is accepted.
+
 
 ## 2. Query splitting
 
@@ -183,4 +185,12 @@ can be quite time consuming.
 
 ```{r merge-result-list, eval = FALSE}
 final <- do.call (c, result)
+```
+
+## 4. Working with local extracts
+
+For a query that remains too large, download a regional `.osm.pbf` extract from [Geofabrik](https://download.geofabrik.de/). Use [Osmium Tool](https://osmcode.org/osmium-tool/manual.html) to select the area and tags you need and write the result as an `.osm` XML file. Pass that file to `osmdata_sf()` to read the data locally.
+
+```{r local-extract, eval = FALSE}
+res <- osmdata_sf (doc = "filtered.osm")
 ```
