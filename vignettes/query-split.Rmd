@@ -189,8 +189,11 @@ final <- do.call (c, result)
 
 ## 4. Working with local extracts
 
-For a query that remains too large, download a regional `.osm.pbf` extract from [Geofabrik](https://download.geofabrik.de/). Use [Osmium Tool](https://osmcode.org/osmium-tool/manual.html) to select the area and tags you need and write the result as an `.osm` XML file. Pass that file to `osmdata_sf()` to read the data locally.
+For a query that remains too large, download a regional `.osm.pbf` extract from [Geofabrik](https://download.geofabrik.de/). Use [Osmium Tool](https://osmcode.org/osmium-tool/manual.html) to select the area and tags you need and write the result as an `.osm` XML file. To perform the filtering from R, use [`rosmium`](https://github.com/ipea/rosmium), which calls the installed Osmium Tool executable.
+
+Pass the XML file to `osmdata_sf()` for simple features or to `osmdata_sc()` to retain the OSM hierarchy of nodes, ways, and relations.
 
 ```{r local-extract, eval = FALSE}
-res <- osmdata_sf (doc = "filtered.osm")
+res_sf <- osmdata_sf (doc = "filtered.osm")
+res_sc <- osmdata_sc (doc = "filtered.osm")
 ```
