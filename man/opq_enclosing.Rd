@@ -30,15 +30,13 @@ to multipolygon objects, and 'way' to polygon objects).}
 because the server may time out before all data are delivered.}
 }
 \value{
-An \code{overpass_query} object. Use \code{\link[=opq_string]{opq_string()}} to obtain the query
-text for \code{\link[=osmdata_xml]{osmdata_xml()}} or another extraction function.
+An \code{overpass_query} object.
 }
 \description{
 Find all features which enclose a given point, and optionally match specific
 'key'-'value' pairs. This function is \emph{not} intended to be combined with
-\code{\link[=add_osm_feature]{add_osm_feature()}}, rather is only to be used in the sequence
-\code{\link[=opq_enclosing]{opq_enclosing()}} -> \code{\link[=opq_string]{opq_string()}} -> \code{\link[=osmdata_xml]{osmdata_xml()}} (or other
-extraction function). See examples for how to use.
+\code{\link[=add_osm_feature]{add_osm_feature()}}. Pass the returned query directly to \code{\link[=osmdata_xml]{osmdata_xml()}} or
+another extraction function. See examples for how to use.
 }
 \examples{
 \dontrun{
@@ -48,7 +46,6 @@ lon <- -3.07677
 key <- "natural"
 value <- "water"
 x <- opq_enclosing (lon, lat, key, value) |>
-    opq_string () |>
     osmdata_sf ()
 }
 }
