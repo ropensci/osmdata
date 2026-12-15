@@ -1,3 +1,26 @@
+test_that ("opq can retrieve parent ways and relations", {
+    bbox <- c (-0.118, 51.514, -0.115, 51.517)
+    default <- opq (bbox, osm_types = "node")
+    parents <- opq (bbox, osm_types = "node", recurse_up = TRUE)
+    filtered <- add_osm_feature (parents, "highway", "traffic_signals")
+
+    expect_identical (default, opq (bbox, osm_types = "node", recurse_up = FALSE))
+    expect_identical (default$suffix, "); out body;")
+    expect_true (endsWith (opq_string (filtered), parents$suffix))
+
+    for (out in c ("body", "meta", "skel")) {
+        query <- opq (bbox, osm_types = "node", out = out, recurse_up = TRUE)
+        expect_identical (query$suffix, paste0 (");\n(._;<;);\n>>;\nout ", out, ";"))
+    }
+    for (out in c ("tags", "tags center", "ids")) {
+        query <- opq (bbox, osm_types = "node", out = out, recurse_up = TRUE)
+        expect_identical (query$suffix, paste0 (");\n(._;<;); out ", out, ";"))
+    }
+
+    expect_error (opq (bbox, out = "count", recurse_up = TRUE), "out parameter must be")
+    expect_error (opq (bbox, recurse_up = NA), "recurse_up must be TRUE or FALSE")
+})
+
 test_that ("datetime", {
 
     q0 <- opq (bbox = c (-0.118, 51.514, -0.115, 51.517))

@@ -1,5 +1,9 @@
 # osmdata (development version)
 
+## Major changes
+
+- Add `opq(recurse_up = TRUE)` to include containing ways and relations (#55).
+
 ## Minor changes
 
 - Fix bug in extraction that presumed overpass data only (#434)

@@ -13,7 +13,8 @@ opq(
   datetime2 = NULL,
   adiff = FALSE,
   timeout = 25,
-  memsize
+  memsize,
+  recurse_up = FALSE
 )
 }
 \arguments{
@@ -37,8 +38,8 @@ are also valid types. Some OSM structures such as \code{place = "city"} or
 \code{highway = "traffic_signals"} are represented by nodes only. Queries are
 built by default to return all nodes, ways, and relation, but this can
 be very inefficient for node-only queries. Setting this value to \code{"node"}
-for such cases makes queries more efficient and, in \code{\link[=osmdata_sf]{osmdata_sf()}}, the
-data will be returned in the \code{osm_points} list item only.}
+for such cases makes queries more efficient. When \code{recurse_up = FALSE},
+\code{\link[=osmdata_sf]{osmdata_sf()}} returns the data in the \code{osm_points} list item only.}
 
 \item{out}{The level of verbosity of the overpass result: \code{body} (geometries
 and tags, the default), \code{tags} (tags without geometry), \code{meta} (like
@@ -67,6 +68,11 @@ because the server may time out before all data are delivered.}
 
 \item{memsize}{The default memory size for the 'overpass' server in \emph{bytes};
 may need to be increased in order to handle large queries.}
+
+\item{recurse_up}{If \code{TRUE}, include ways containing matched nodes and
+relations containing those ways, matched ways, or matched nodes.
+Output modes with geometry also retrieve members needed to build it.
+This can return objects beyond the bounding box.}
 }
 \value{
 An \code{overpass_query} object
@@ -90,6 +96,11 @@ Note in particular the comment that queries with arbitrarily large \code{memsize
 are likely to be rejected.
 }
 \examples{
+opq (c (-0.118, 51.514, -0.115, 51.517),
+     osm_types = "node", recurse_up = TRUE) |>
+    add_osm_feature ("highway", "traffic_signals") |>
+    opq_string ()
+
 \dontrun{
 q <- getbb ("portsmouth", display_name_contains = "United States") |>
     opq () |>

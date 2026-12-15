@@ -20,8 +20,8 @@
 #'      `highway = "traffic_signals"` are represented by nodes only. Queries are
 #'      built by default to return all nodes, ways, and relation, but this can
 #'      be very inefficient for node-only queries. Setting this value to `"node"`
-#'      for such cases makes queries more efficient and, in [osmdata_sf()], the
-#'      data will be returned in the `osm_points` list item only.
+#'      for such cases makes queries more efficient. When `recurse_up = FALSE`,
+#'      [osmdata_sf()] returns the data in the `osm_points` list item only.
 #' @param out The level of verbosity of the overpass result: `body` (geometries
 #'      and tags, the default), `tags` (tags without geometry), `meta` (like
 #'      body + Timestamp, Version, Changeset, User, User ID of the last
@@ -45,6 +45,10 @@
 #'      because the server may time out before all data are delivered.
 #' @param memsize The default memory size for the 'overpass' server in *bytes*;
 #'      may need to be increased in order to handle large queries.
+#' @param recurse_up If `TRUE`, include ways containing matched nodes and
+#'      relations containing those ways, matched ways, or matched nodes.
+#'      Output modes with geometry also retrieve members needed to build it.
+#'      This can return objects beyond the bounding box.
 #'
 #' @return An `overpass_query` object
 #'
@@ -67,6 +71,11 @@
 #' @export
 #'
 #' @examples
+#' opq (c (-0.118, 51.514, -0.115, 51.517),
+#'      osm_types = "node", recurse_up = TRUE) |>
+#'     add_osm_feature ("highway", "traffic_signals") |>
+#'     opq_string ()
+#'
 #' \dontrun{
 #' q <- getbb ("portsmouth", display_name_contains = "United States") |>
 #'     opq () |>
@@ -103,7 +112,7 @@ opq <- function (bbox = NULL, nodes_only,
                  osm_types = c ("node", "way", "relation"),
                  out = c ("body", "tags", "meta", "skel", "tags center", "ids"),
                  datetime = NULL, datetime2 = NULL, adiff = FALSE,
-                 timeout = 25, memsize) {
+                 timeout = 25, memsize, recurse_up = FALSE) {
 
     timeout <- format (timeout, scientific = FALSE)
     prefix <- paste0 ("[out:xml][timeout:", timeout, "]")
@@ -145,8 +154,16 @@ opq <- function (bbox = NULL, nodes_only,
         )
     }
 
-    has_geometry <- !all (osm_types == "node") && out %in% c ("body", "meta", "skel")
-    if (has_geometry) {
+    if (!is.logical (recurse_up) ||
+        length (recurse_up) != 1L || is.na (recurse_up)) {
+        stop ("recurse_up must be TRUE or FALSE.", call. = FALSE)
+    }
+
+    has_geometry <- out %in% c ("body", "meta", "skel")
+    if (recurse_up) {
+        before_output <- if (has_geometry) "\n>>;\n" else " "
+        suffix <- paste0 (");\n(._;<;);", before_output, "out ", out, ";")
+    } else if (has_geometry && !all (osm_types == "node")) {
         suffix <- paste0 (");\n(._;>;);\nout ", out, ";") # recurse down
     } else {
         suffix <- paste0 ("); out ", out, ";")

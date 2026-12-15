@@ -207,6 +207,20 @@ test_that ("not implemented queries", {
 
 })
 
+test_that ("geometry readers reject non-geometric upward queries", {
+    bbox <- c (1.8374527, 41.5931579, 1.8384799, 41.5936434)
+
+    for (out in c ("tags", "tags center", "ids")) {
+        query <- opq (bbox, out = out, recurse_up = TRUE)
+        for (read in list (osmdata_sf, osmdata_sc)) {
+            expect_error (
+                read (q = query, doc = stop ("Unexpected document access")),
+                "Queries returning no geometries"
+            )
+        }
+    }
+})
+
 test_that ("osmdata without query", {
     osm_multi <- test_path ("fixtures", "osm-multi.osm")
     doc <- xml2::read_xml (osm_multi)
