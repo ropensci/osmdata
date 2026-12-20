@@ -16,6 +16,9 @@
 #'                          Collection of multipolygons or \pkg{sp}
 #'                          SpatialPolygonsDataFrame
 #'
+#' @return An object of class `osmdata`. Its list components contain the
+#'     bounding box, Overpass query, metadata, and geometry collections.
+#'
 #' @note Class constructor should never be used directly, and is only exported
 #' to provide access to the print method
 #'

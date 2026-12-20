@@ -21,6 +21,10 @@ extracted. Queries with  large values for this parameter may fail.}
 \item{timeout}{It may be necessary to increase this value for large queries,
 because the server may time out before all data are delivered.}
 }
+\value{
+A character string containing the Overpass query. Pass it directly
+to \code{\link[=osmdata_xml]{osmdata_xml()}} or another extraction function.
+}
 \description{
 Find all features around a given point, and optionally match specific
 'key'-'value' pairs. This function is \emph{not} intended to be combined with
