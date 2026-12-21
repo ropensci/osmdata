@@ -224,16 +224,22 @@ trim_to_poly_pts <- function (dat, bb_poly, exclude = TRUE) {
             bb_poly <- sf::st_transform (bb_poly, crs = .sph_merc ())
             indx <- sf::st_contains_properly (bb_poly, g, sparse = FALSE) [1, ]
         } else {
-            indx <- sf::st_within (
-                dat$osm_points, bb_poly,
-                sparse = FALSE
-            ) [, 1]
+            indx <- points_within_bpoly (dat$osm_points, bb_poly)
         }
 
         dat$osm_points <- dat$osm_points [indx, ]
     }
 
     return (dat)
+}
+
+
+points_within_bpoly <- function (points, bb_poly) {
+    if (length (sf::st_geometry (bb_poly)) == 1L) {
+        # Avoid converting one sparse result per point into a dense matrix.
+        return (lengths (sf::st_within (points, bb_poly)) > 0L)
+    }
+    sf::st_within (points, bb_poly, sparse = FALSE) [, 1]
 }
 
 
@@ -407,7 +413,7 @@ verts_in_bpoly <- function (dat, bb_poly, exclude) {
         bb_poly <- sf::st_transform (bb_poly, crs = .sph_merc ())
         w <- sf::st_contains_properly (bb_poly, g, sparse = FALSE) [1, ]
     } else {
-        w <- sf::st_within (vert_to_sf (dat), bb_poly, sparse = FALSE) [, 1]
+        w <- points_within_bpoly (vert_to_sf (dat), bb_poly)
     }
 
     return (dat$vertex$vertex_ [which (w)])

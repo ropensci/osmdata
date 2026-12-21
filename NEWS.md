@@ -3,6 +3,7 @@
 ## Minor changes
 
 - Fix bug in extraction that presumed overpass data only (#434)
+- Speed up point clipping in `trim_osmdata()` with `exclude = FALSE`.
 
 # osmdata 0.4.1
 
