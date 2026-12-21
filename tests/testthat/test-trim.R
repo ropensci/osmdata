@@ -87,3 +87,35 @@ test_that ("bb_poly as sf/sc", {
     ))
     expect_identical (x1, x3)
 })
+
+test_that ("point clipping keeps the first boundary and original row order", {
+    points <- sf::st_as_sf (
+        data.frame (
+            id = c ("inside2", "outside", "inside1", "edge"),
+            x = c (1, 4, 0.5, 2), y = 1
+        ),
+        coords = c ("x", "y"), crs = 3857
+    )
+    first <- sf::st_polygon (list (rbind (
+        c (0, 0), c (2, 0), c (2, 2), c (0, 2), c (0, 0)
+    )))
+    second <- sf::st_polygon (list (rbind (
+        c (3, 0), c (5, 0), c (5, 2), c (3, 2), c (3, 0)
+    )))
+    one <- sf::st_sfc (first, crs = 3857)
+    two <- sf::st_sfc (first, second, crs = 3857)
+    dat <- structure (list (osm_points = points), class = "osmdata_sf")
+
+    expect_identical (
+        trim_osmdata (dat, one, exclude = FALSE)$osm_points$id,
+        c ("inside2", "inside1")
+    )
+    expect_identical (
+        trim_osmdata (dat, two, exclude = FALSE)$osm_points$id,
+        c ("inside2", "inside1")
+    )
+    expect_identical (
+        trim_osmdata (dat, one, exclude = FALSE)$osm_points,
+        points [sf::st_within (points, one, sparse = FALSE) [, 1], ]
+    )
+})
