@@ -36,6 +36,10 @@ test_that ("trim_osm_data", {
     expect_equal (nrow (x1$edge), 0)
     expect_equal (nrow (x1$vertex), 0)
 
+    x1 <- trim_osmdata (x0_sc, bb_poly = bb, exclude = FALSE)
+    expect_equal (nrow (x1$edge), 7)
+    expect_identical (x1$vertex$vertex_, c ("1", "7", "8", "9", "11", "13", "14", "16"))
+
     bb <- list (
         rbind (
             c (0, 0),
