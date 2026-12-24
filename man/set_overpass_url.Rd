@@ -4,13 +4,16 @@
 \alias{set_overpass_url}
 \title{set_overpass_url}
 \usage{
-set_overpass_url(overpass_url)
+set_overpass_url(overpass_url, api_key = NULL)
 }
 \arguments{
 \item{overpass_url}{The desired overpass API URL}
+
+\item{api_key}{Optional bearer token for the selected HTTPS endpoint. Use
+\code{NULL} to select an endpoint without a token.}
 }
 \value{
-The overpass API URL
+Invisibly returns \code{NULL}.
 }
 \description{
 Set the URL of the specified overpass API. Possible APIs with global
@@ -19,10 +22,34 @@ coverage are returned by \code{\link[=list_overpass_urls]{list_overpass_urls()}}
 \details{
 For further details, see
 \url{https://wiki.openstreetmap.org/wiki/Overpass_API}
+
+Authenticated queries use the response from the interpreter to
+handle rate limits. They work with providers that do not expose the
+public Overpass status endpoint. Store the token outside your R script,
+for example in an environment variable. The token is kept for the
+session in the \code{osmdata.overpass_auth} option, together with its URL.
+
+Providers which expect the key within the address need no \code{api_key}. Include
+the key in \code{overpass_url}, either in the path or as a query parameter. The
+key is then part of the value of \code{\link[=get_overpass_url]{get_overpass_url()}}. Queries without an
+\code{api_key} ask the status endpoint of the provider for a free slot. Each query
+is delayed by about 15 seconds if the provider has no such endpoint.
 }
 \examples{
 \dontrun{
 set_overpass_url (list_overpass_urls () [1])
+set_overpass_url (
+    "https://api.fairwaymapper.com/api/interpreter",
+    api_key = Sys.getenv ("OVERPASS_API_KEY")
+)
+# Key in the path, or as a query parameter:
+key <- Sys.getenv ("OVERPASS_API_KEY")
+set_overpass_url (
+    paste0 ("https://overpass.geofabrik.de/", key, "/api/interpreter")
+)
+set_overpass_url (
+    paste0 ("https://api.maplark.com/api/interpreter?key=", key)
+)
 }
 }
 \seealso{
