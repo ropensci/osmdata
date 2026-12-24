@@ -3,12 +3,11 @@ overpass_request_text <- function (req) {
 }
 
 test_that ("authenticated queries do not depend on a public status endpoint", {
-    old_credentials <- .overpass_auth$credentials
-    old_options <- options ("osmdata.base_url")
-    on.exit ({
-        options (old_options)
-        .overpass_auth$credentials <- old_credentials
-    }, add = TRUE)
+    old_options <- options (
+        osmdata.base_url = get_overpass_url (),
+        osmdata.overpass_auth = getOption ("osmdata.overpass_auth")
+    )
+    on.exit (options (old_options), add = TRUE)
     local_mocked_bindings (has_internet = function () TRUE, .package = "curl")
 
     url <- "https://example.test/api/interpreter"
@@ -44,12 +43,11 @@ test_that ("authenticated queries do not depend on a public status endpoint", {
 })
 
 test_that ("bearer credentials are bound to the selected interpreter", {
-    old_credentials <- .overpass_auth$credentials
-    old_options <- options ("osmdata.base_url")
-    on.exit ({
-        options (old_options)
-        .overpass_auth$credentials <- old_credentials
-    }, add = TRUE)
+    old_options <- options (
+        osmdata.base_url = get_overpass_url (),
+        osmdata.overpass_auth = getOption ("osmdata.overpass_auth")
+    )
+    on.exit (options (old_options), add = TRUE)
     local_mocked_bindings (has_internet = function () TRUE, .package = "curl")
 
     first <- "https://interpreter.example.test/api/interpreter"
@@ -94,12 +92,11 @@ test_that ("bearer credentials are bound to the selected interpreter", {
 })
 
 test_that ("a failed public URL change restores the authenticated endpoint", {
-    old_credentials <- .overpass_auth$credentials
-    old_options <- options ("osmdata.base_url")
-    on.exit ({
-        options (old_options)
-        .overpass_auth$credentials <- old_credentials
-    }, add = TRUE)
+    old_options <- options (
+        osmdata.base_url = get_overpass_url (),
+        osmdata.overpass_auth = getOption ("osmdata.overpass_auth")
+    )
+    on.exit (options (old_options), add = TRUE)
 
     first <- "https://private.example.test/api/interpreter"
     second <- "https://public.example.test/api/interpreter"
@@ -117,4 +114,47 @@ test_that ("a failed public URL change restores the authenticated endpoint", {
     expect_identical (get_overpass_url (), first)
     req <- overpass_request (first)
     expect_match (overpass_request_text (req), "Bearer test-token", fixed = TRUE)
+})
+
+test_that ("keys within the address reach the status and interpreter URLs", {
+    old_options <- options (
+        osmdata.base_url = get_overpass_url (),
+        osmdata.overpass_auth = getOption ("osmdata.overpass_auth")
+    )
+    on.exit (options (old_options), add = TRUE)
+    local_mocked_bindings (has_internet = function () TRUE, .package = "curl")
+
+    urls <- c (
+        "https://example.test/test-key/api/interpreter",
+        "https://example.test/api/interpreter?key=test-key"
+    )
+    status_urls <- c (
+        "https://example.test/test-key/api/status",
+        "https://example.test/api/status?key=test-key"
+    )
+    for (i in seq_along (urls)) {
+        seen <- character ()
+        mock <- function (req) {
+            seen <<- c (seen, req$url)
+            expect_null (req$headers$Authorization)
+            if (identical (req$url, urls [i])) {
+                return (httr2::response (
+                    url = req$url,
+                    headers = list (`Content-Type` = "application/osm3s+xml"),
+                    body = charToRaw ("<osm version='0.6'></osm>")
+                ))
+            }
+            httr2::response (url = req$url, body = charToRaw (
+                "Connected as: 1\nCurrent time: today\n2 slots available\n"
+            ))
+        }
+        messages <- capture_messages (httr2::with_mocked_responses (mock, {
+            set_overpass_url (urls [i])
+            overpass_query ("[out:xml];node(1);out;", wait = FALSE)
+        }))
+
+        expect_identical (unique (seen), c (status_urls [i], urls [i]))
+        expect_false (any (grepl ("test-key", messages)))
+        expect_null (getOption ("osmdata.overpass_auth"))
+    }
 })

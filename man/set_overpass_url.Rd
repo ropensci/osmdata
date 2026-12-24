@@ -26,7 +26,14 @@ For further details, see
 Authenticated queries use the response from the interpreter to
 handle rate limits. They work with providers that do not expose the
 public Overpass status endpoint. Store the token outside your R script,
-for example in an environment variable.
+for example in an environment variable. The token is kept for the
+session in the \code{osmdata.overpass_auth} option, together with its URL.
+
+Providers which expect the key within the address need no \code{api_key}. Include
+the key in \code{overpass_url}, either in the path or as a query parameter. The
+key is then part of the value of \code{\link[=get_overpass_url]{get_overpass_url()}}. Queries without an
+\code{api_key} ask the status endpoint of the provider for a free slot. Each query
+is delayed by about 15 seconds if the provider has no such endpoint.
 }
 \examples{
 \dontrun{
@@ -34,6 +41,14 @@ set_overpass_url (list_overpass_urls () [1])
 set_overpass_url (
     "https://api.fairwaymapper.com/api/interpreter",
     api_key = Sys.getenv ("OVERPASS_API_KEY")
+)
+# Key in the path, or as a query parameter:
+key <- Sys.getenv ("OVERPASS_API_KEY")
+set_overpass_url (
+    paste0 ("https://overpass.geofabrik.de/", key, "/api/interpreter")
+)
+set_overpass_url (
+    paste0 ("https://api.maplark.com/api/interpreter?key=", key)
 )
 }
 }

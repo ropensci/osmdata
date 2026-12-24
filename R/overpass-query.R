@@ -73,7 +73,7 @@ overpass_request <- function (url, interpreter_url = url) {
     req <- httr2::req_user_agent (req, string = getOption ("osmdata.user_agent"))
     key <- overpass_api_key (interpreter_url)
     if (!is.null (key)) {
-        req <- httr2::req_auth_bearer_token (req, key)
+        req <- httr2::req_auth_bearer_token (req, token = key)
     }
     req
 }

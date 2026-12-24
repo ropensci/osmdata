@@ -89,10 +89,8 @@ get_overpass_url <- function () {
     options ()$osmdata.base_url
 }
 
-.overpass_auth <- new.env (parent = emptyenv ())
-
 overpass_api_key <- function (url) {
-    credentials <- .overpass_auth$credentials
+    credentials <- getOption ("osmdata.overpass_auth")
     if (identical (url, credentials$url)) credentials$key else NULL
 }
 
@@ -110,7 +108,14 @@ overpass_api_key <- function (url) {
 #' @details Authenticated queries use the response from the interpreter to
 #'     handle rate limits. They work with providers that do not expose the
 #'     public Overpass status endpoint. Store the token outside your R script,
-#'     for example in an environment variable.
+#'     for example in an environment variable. The token is kept for the
+#'     session in the `osmdata.overpass_auth` option, together with its URL.
+#'
+#' Providers which expect the key within the address need no `api_key`. Include
+#' the key in `overpass_url`, either in the path or as a query parameter. The
+#' key is then part of the value of [get_overpass_url()]. Queries without an
+#' `api_key` ask the status endpoint of the provider for a free slot. Each query
+#' is delayed by about 15 seconds if the provider has no such endpoint.
 #' @return Invisibly returns `NULL`.
 #' @family overpass
 #' @examples
@@ -119,6 +124,14 @@ overpass_api_key <- function (url) {
 #' set_overpass_url (
 #'     "https://api.fairwaymapper.com/api/interpreter",
 #'     api_key = Sys.getenv ("OVERPASS_API_KEY")
+#' )
+#' # Key in the path, or as a query parameter:
+#' key <- Sys.getenv ("OVERPASS_API_KEY")
+#' set_overpass_url (
+#'     paste0 ("https://overpass.geofabrik.de/", key, "/api/interpreter")
+#' )
+#' set_overpass_url (
+#'     paste0 ("https://api.maplark.com/api/interpreter?key=", key)
 #' )
 #' }
 #' @export
@@ -142,13 +155,13 @@ set_overpass_url <- function (overpass_url, api_key = NULL) {
         }
     }
 
-    old_options <- options (osmdata.base_url = overpass_url)
-    old_credentials <- .overpass_auth$credentials
-    on.exit ({
-        options (old_options)
-        .overpass_auth$credentials <- old_credentials
-    })
-    .overpass_auth$credentials <- NULL
+    old_options <- options (
+        osmdata.base_url = overpass_url,
+        osmdata.overpass_auth = NULL
+    )
+    # Restore the previous URL and token if the new URL is rejected.
+    valid <- FALSE
+    on.exit (if (!valid) options (old_options))
 
     if (is.null (api_key)) {
         st <- overpass_status (quiet = TRUE)
@@ -156,9 +169,11 @@ set_overpass_url <- function (overpass_url, api_key = NULL) {
             stop ("overpass_url not valid")
         }
     } else {
-        .overpass_auth$credentials <- list (url = overpass_url, key = api_key)
+        options (
+            osmdata.overpass_auth = list (url = overpass_url, key = api_key)
+        )
     }
 
-    on.exit (NULL)
+    valid <- TRUE
     invisible ()
 }
