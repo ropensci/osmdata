@@ -323,7 +323,7 @@ get_center_from_xml <- function (osm_obj) {
         )
         osm_center_lon <- ifelse (
             is.na (osm_center_lon),
-            osm_center_lat_nodes,
+            osm_center_lon_nodes,
             osm_center_lon
         )
 

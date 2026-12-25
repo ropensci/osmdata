@@ -3,6 +3,7 @@
 ## Minor changes
 
 - Fix bug in extraction that presumed overpass data only (#434)
+- Fix `osm_center_lon` of nodes in `osmdata_data_frame()` results of adiff queries, which held the latitude.
 
 # osmdata 0.4.1
 

@@ -393,6 +393,10 @@ test_that ("out tags center & adiff", {
     expect_s3_class (x_no_call, "data.frame")
     expect_type (x$osm_center_lat, "double")
     expect_type (x$osm_center_lon, "double")
+    # the center of a node is its own position
+    node <- x [x$osm_id == "2454496906", ]
+    expect_equal (node$osm_center_lat, 40.8344255)
+    expect_equal (node$osm_center_lon, -0.2410303)
     ## BUG in overpass?? modified objects without tags have no center
     # expect_true (!any (
     #     is.na (x$osm_center_lat) &
